@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phi-3 AI Assistant</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        darkBase: '#0b1120',
+                        glass: 'rgba(30, 41, 59, 0.7)',
+                        glassBorder: 'rgba(255, 255, 255, 0.08)'
+                    },
+                    animation: {
+                        'fade-in-up': 'fadeInUp 0.4s ease-out forwards',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(15px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Phosphor Icons (Modern icons) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-darkBase text-gray-100 h-screen w-screen overflow-hidden flex items-center justify-center relative font-sans">
+    
+    <!-- Animated background glowing orbs -->
+    <div class="absolute top-[-15%] left-[-10%] w-[50%] h-[50%] bg-blue-600 rounded-full mix-blend-screen filter blur-[150px] opacity-30 animate-pulse-slow"></div>
+    <div class="absolute bottom-[-15%] right-[-10%] w-[50%] h-[50%] bg-purple-600 rounded-full mix-blend-screen filter blur-[150px] opacity-30 animate-pulse-slow" style="animation-delay: 2s;"></div>
+
+    <!-- Main Chat Interface -->
+    <div class="z-10 w-full max-w-4xl h-[90vh] sm:h-[85vh] mx-4 flex flex-col rounded-3xl bg-glass backdrop-blur-2xl border border-glassBorder shadow-[0_8px_32px_0_rgba(0,0,0,0.37)] overflow-hidden">
+        
+        <!-- Header -->
+        <header class="px-6 py-5 border-b border-glassBorder flex items-center justify-between bg-white/5 relative z-20">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 p-[2px] shadow-lg shadow-blue-500/30">
+                    <div class="w-full h-full bg-slate-900 rounded-full flex items-center justify-center">
+                        <i class="ph ph-robot text-2xl text-white"></i>
+                    </div>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400">Phi-3 Assistant</h1>
+                    <div class="flex items-center gap-2 text-xs text-slate-400 mt-0.5 font-medium">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)] pulse-dot"></span>
+                        Ollama Local Engine
+                    </div>
+                </div>
+            </div>
+            <button class="w-10 h-10 rounded-full hover:bg-white/10 flex items-center justify-center transition-colors text-slate-400 hover:text-white">
+                <i class="ph ph-dots-three text-2xl"></i>
+            </button>
+        </header>
+        
+        <!-- Chat Area -->
+        <div id="chat-box" class="flex-1 p-6 overflow-y-auto flex flex-col gap-6 custom-scrollbar scroll-smooth relative z-10">
+            <!-- Initial Welcome message -->
+            <div class="flex items-start gap-4 animate-fade-in-up w-full">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex shrink-0 items-center justify-center shadow-md mt-1">
+                    <i class="ph ph-robot text-sm text-white"></i>
+                </div>
+                <div class="bg-slate-800/80 border border-slate-700 backdrop-blur-md text-slate-200 px-5 py-4 rounded-2xl rounded-tl-sm shadow-sm max-w-[85%] leading-relaxed text-sm">
+                    Bonjour ! Je suis <strong>Phi-3</strong>, votre assistant IA fonctionnant 100% en local. Que puis-je faire pour vous aujourd'hui ? ✨
+                </div>
+            </div>
+        </div>
+        
+        <!-- Input Area -->
+        <div class="p-5 bg-slate-900/60 border-t border-glassBorder backdrop-blur-xl relative z-20">
+            <div class="relative flex items-center group">
+                <input type="text" id="message-input" autocomplete="off"
+                    class="w-full bg-slate-800/60 border border-slate-700 text-slate-100 text-sm rounded-full pl-6 pr-14 py-4 focus:outline-none focus:border-blue-500/50 focus:bg-slate-800/80 transition-all shadow-inner placeholder-slate-500" 
+                    placeholder="Tapez votre message ici..."
+                >
+                <div class="absolute inset-0 rounded-full bg-gradient-to-r from-blue-500/20 to-purple-500/20 opacity-0 group-focus-within:opacity-100 peer-focus:opacity-100 pointer-events-none transition-opacity duration-500" style="z-index: -1;"></div>
+                <button id="send-btn" class="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg shadow-blue-500/25 hover:shadow-blue-500/50 hover:scale-105 transition-all text-white disabled:opacity-50 disabled:hover:scale-100 disabled:cursor-not-allowed">
+                    <i class="ph-fill ph-paper-plane-right text-lg"></i>
+                </button>
+            </div>
+            <div class="text-center mt-3 text-[10px] text-slate-500 uppercase tracking-[0.2em] font-semibold">
+                Privé et sécurisé &bull; Exécuté via Ollama
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
