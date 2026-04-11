@@ -1,4 +1,6 @@
 fastapi
 uvicorn
-requests
-pydantic
+torch
+transformers
+accelerate
+sentencepiece
